@@ -1,11 +1,10 @@
 import firebase_admin
 from flask import Flask
-from firebase_admin import credentials
-from firebase_admin import firestore
+from firebase_admin import credentials, firestore, db
 
 cred = credentials.ApplicationDefault()
-firebase_admin.initialize_app(cred) 
-db = firestore.client()
+firebase_admin.initialize_app(cred, {'databaseURL': 'https://layne-30c70-default-rtdb.firebaseio.com/'}) 
+# db = firestore.client()
 
 app = Flask(__name__)
 
@@ -16,17 +15,12 @@ def hello_world():
 
 @app.route('/add_to_database')
 def add_to_database():
-	doc_ref = db.collection("users").document("alovelace")
-	doc_ref.set({"first": "Ada", "last": "Lovelace", "born": 1815})
-	
-	doc_ref = db.collection("users").document("aturing")
-	doc_ref.set({"first": "Alan", "middle": "Mathison", "last": "Turing", "born": 1912})
-	
-	users_ref = db.collection("users")
-	docs = users_ref.stream()
-	
-	for doc in docs:
-		print(f"{doc.id} => {doc.to_dict()}")
+	ref = db.reference('users') 
+	user_data = {
+		'name': 'Ada Lovelace',
+		'email': 'ada@example.com'
+	}
+	ref.child('alovelace').set(user_data) 
 	
 	return "Added stuff to the database."
 
